@@ -861,6 +861,11 @@ static rfbBool handleSDLEvent(SDL_Event *e)
 //static void get_selection(rfbClient *cl, const char *text, int len){}
 char *user1, *pass1;
 
+// Security types we offer to the server (0-terminated). Everything else, in
+// particular Apple ARD (30) and UltraVNC MS-Logon II (0x71), is not supported
+// (no crypto backend) and must not be selected, even if the server lists it first.
+static const uint32_t auth_schemes[] = { rfbNoAuth, rfbVncAuth, 0 };
+
 static char* get_password(rfbClient* cl) {
 	char* p=calloc(1,strlen(pass1)+1);
 	strcpy(p, pass1);
@@ -1864,6 +1869,7 @@ int main() {
 			cl->canHandleNewFBSize = TRUE;
 			cl->GetCredential = get_credential;
 			cl->GetPassword = get_password;
+			SetClientAuthSchemes(cl, auth_schemes, -1);
 			snprintf(buf, sizeof(buf),"%s:%d",config.host, config.port);
 			rfbClientLog("Connecting to %s", buf);
 			if(!rfbInitClient(cl, &argc, argv))
@@ -1878,6 +1884,7 @@ int main() {
 			cl2->canHandleNewFBSize = TRUE;
 			cl2->GetCredential = get_credential;
 			cl2->GetPassword = get_password;
+			SetClientAuthSchemes(cl2, auth_schemes, -1);
 			uibvnc_setScaling(config.scaling2);
 			snprintf(buf, sizeof(buf),"%s:%d",config.host, config.port2);
 			rfbClientLog("Connecting2 to %s", buf);
