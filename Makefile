@@ -255,7 +255,7 @@ endif
 #---------------------------------------------------------------------------------
 clean: $(SUBLIBS_CLEAN)
 	@echo cleaning $(TARGET) 
-	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).cia $(TARGET).3ds $(OUTPUT).smdh $(TARGET).elf $(GFXBUILD)
+	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).cia $(OUTPUT).smdh $(TARGET).elf $(GFXBUILD)
 
 $(SUBLIBS_CLEAN):
 	@echo cleaning $(@:clean-%=%)
@@ -274,7 +274,7 @@ else
 #---------------------------------------------------------------------------------
 # main targets
 #---------------------------------------------------------------------------------
-all	:	$(OUTPUT).3dsx $(OUTPUT).cia $(OUTPUT).3ds
+all	:	$(OUTPUT).3dsx $(OUTPUT).cia
 
 $(SUBLIBS):
 	@$(MAKE) -C ../$@
@@ -307,15 +307,10 @@ banner.bnr: $(BANNER_IMAGE) $(BANNER_AUDIO)
 	@bannertool makebanner $(BANNER_IMAGE_ARG) $(BANNER_IMAGE) $(BANNER_AUDIO_ARG) $(BANNER_AUDIO) -o $@
 	@echo OK
 
-$(OUTPUT).3ds: $(OUTPUT).elf banner.bnr icon.icn
-	@echo -n building $(notdir $(OUTPUT).3ds) ... 
-	@makerom -f cci -o $@ -elf $< -DAPP_ENCRYPTED=true $(COMMON_MAKEROM_FLAGS) 2> /dev/null
-	@echo OK
-
 $(OUTPUT).cia: $(OUTPUT).elf banner.bnr icon.icn
-	@echo -n building $(notdir $(OUTPUT).cia) ... 
+	@echo building $(notdir $(OUTPUT).cia) ... 
 	@makerom -f cia -o $@ -elf $< -DAPP_ENCRYPTED=false $(COMMON_MAKEROM_FLAGS)
-	@echo OK
+	@echo $(notdir $(OUTPUT).cia) built OK
 
 #---------------------------------------------------------------------------------
 # you need a rule like this for each extension you use as binary data
